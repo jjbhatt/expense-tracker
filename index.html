@@ -118,7 +118,6 @@ input, select, textarea { font-size: 16px; min-height: 44px; }
     table-layout: fixed;
   }
 }
-
 </style>
 </head>
 <body>
@@ -200,10 +199,14 @@ input, select, textarea { font-size: 16px; min-height: 44px; }
 
     <div id="t-paymode" class="tcon">
       <div class="fbar">
-        <label style="margin:0">Scope:</label>
-        <select id="pm-scope">
-          <option value="month">Selected Month (Tab 1)</option>
-          <option value="all">All-Time (Since Beginning)</option>
+        <label style="margin:0">Payment Mode:</label>
+        <select id="pm-mode">
+          <option value="ALL">All Payment Modes</option>
+          <option value="UPI">UPI</option>
+          <option value="Cash">Cash</option>
+          <option value="Credit Card">Credit Card</option>
+          <option value="Debit Card">Debit Card</option>
+          <option value="Net Banking">Net Banking</option>
         </select>
         <span id="pm-tot" style="font-weight:700;color:var(--exp);margin-left:auto"></span>
       </div>
@@ -417,13 +420,13 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   function money(n) {
-    return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return '\u20B9' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function shortNum(v) {
-    if (v >= 1e7) return '₹' + (v / 1e7).toFixed(1) + 'Cr';
-    if (v >= 1e5) return '₹' + (v / 1e5).toFixed(1) + 'L';
-    if (v >= 1e3) return '₹' + (v / 1e3).toFixed(1) + 'k';
-    return '₹' + Math.round(v);
+    if (v >= 1e7) return '\u20B9' + (v / 1e7).toFixed(1) + 'Cr';
+    if (v >= 1e5) return '\u20B9' + (v / 1e5).toFixed(1) + 'L';
+    if (v >= 1e3) return '\u20B9' + (v / 1e3).toFixed(1) + 'k';
+    return '\u20B9' + Math.round(v);
   }
 
   function prepCanvas(id) {
@@ -748,8 +751,11 @@ document.addEventListener('DOMContentLoaded', function() {
       return '<span class="legi"><span class="legc" style="background:' + PAL[i % PAL.length] + '"></span>' + x[0] + '</span>';
     }).join('');
 
-    var pmScope = document.getElementById('pm-scope').value;
-    var pmList = pmScope === 'month' ? mExp : txs.filter(function(t) { return t.type === 'expense'; });
+    var pmMode = document.getElementById('pm-mode').value;
+    var pmList = txs.filter(function(t) {
+      var m = t.paymentType || 'UPI';
+      return t.type === 'expense' && (pmMode === 'ALL' || m === pmMode);
+    });
     var pMap = {}, pTot = 0;
     pmList.forEach(function(t) {
       var m = t.paymentType || 'UPI';
@@ -805,7 +811,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('q-search').onkeyup = drawLedger;
   document.getElementById('q-pay').onchange = drawLedger;
   document.getElementById('m-sel').onchange = drawCharts;
-  document.getElementById('pm-scope').onchange = drawCharts;
+  document.getElementById('pm-mode').onchange = drawCharts;
   document.getElementById('yoy-sel').onchange = drawCharts;
   window.onresize = drawCharts;
 
